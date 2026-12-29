@@ -1,0 +1,25 @@
+# Publica la web en el Vercel de Tere con cada cambio en main.
+# Usa un token de su cuenta (secreto VERCEL_TOKEN), así no hay que vincular ningún GitHub a su Vercel.
+name: Desplegar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: desplegar
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global vercel@latest
+      - name: Crear el proyecto si aún no existe
+        run: vercel project add cumple-30-tere --token="$VERCEL_TOKEN" || true
+      - run: vercel link --yes --project cumple-30-tere --token="$VERCEL_TOKEN"
+      - run: vercel deploy --prod --yes --token="$VERCEL_TOKEN"
