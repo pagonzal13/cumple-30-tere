@@ -18,6 +18,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Comprobar la base de datos
+        run: |
+          cat > /tmp/comprobar.mjs <<'FIN'
+          const { SUPABASE_URL, SUPABASE_KEY } = await import(process.cwd() + '/config.js')
+          for (const [fn, args] of [['get_home', {}], ['admin_login', { p_password: 'comprobacion' }]]) {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+              method: 'POST', headers: { apikey: SUPABASE_KEY, 'content-type': 'application/json' }, body: JSON.stringify(args),
+            })
+            console.log(fn, r.status, (await r.text()).slice(0, 200))
+            if (!r.ok) process.exitCode = 1
+          }
+          FIN
+          node /tmp/comprobar.mjs
+      - run: npm ci && npm run build
       - run: npm install --global vercel@latest
       - name: Crear el proyecto si aún no existe
         run: vercel project add cumple-30-tere --token="$VERCEL_TOKEN" || true

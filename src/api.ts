@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { SUPABASE_KEY, SUPABASE_URL } from '../config.js'
 
-const URL = import.meta.env.VITE_SUPABASE_URL
-const KEY = import.meta.env.VITE_SUPABASE_KEY
+// Las variables de entorno permiten apuntar a otra base de datos para hacer pruebas.
+const API = import.meta.env.VITE_SUPABASE_URL ?? SUPABASE_URL
+const KEY = import.meta.env.VITE_SUPABASE_KEY ?? SUPABASE_KEY
 
 /** Error con un mensaje pensado para enseñarlo tal cual. */
 export class GameError extends Error {}
@@ -10,7 +12,7 @@ export async function rpc<T = void>(fn: string, args: object = {}): Promise<T> {
   let res: Response
   const sent = Date.now()
   try {
-    res = await fetch(`${URL}/rest/v1/rpc/${fn}`, {
+    res = await fetch(`${API}/rest/v1/rpc/${fn}`, {
       method: 'POST',
       headers: { apikey: KEY, 'content-type': 'application/json' },
       body: JSON.stringify(args),

@@ -20,9 +20,11 @@ Juego de preguntas en directo (tipo Kahoot) para el cumpleaños de Tere.
 1. Aplicar la migración de `supabase/migrations` en el proyecto de Supabase.
 2. Poner la contraseña del panel desde el editor SQL (no se guarda en este repo):
    `select private.set_admin_password('...');`
-3. Definir `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` en Vercel (ver `.env.example`).
+3. Poner la URL y la clave publicable en `config.js`.
+4. Guardar un token de Vercel como secreto `VERCEL_TOKEN` del repo. Cada cambio en `main`
+   se publica solo (`.github/workflows/desplegar.yml`).
 
-En local: copiar `.env.example` a `.env.local`, rellenarlo, y `npm install && npm run dev`.
+En local: `npm install && npm run dev` (usa la misma base de datos que la web publicada).
 
 ## Ajustes
 
