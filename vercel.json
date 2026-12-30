@@ -1,5 +1,5 @@
 {
   "framework": "vite",
-  "rewrites": [{ "source": "/admin", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/admin", "destination": "/index.html" }, { "source": "/tele", "destination": "/index.html" }],
   "crons": [{ "path": "/api/despertar", "schedule": "17 5 * * *" }]
 }

@@ -22,7 +22,7 @@ jobs:
         run: |
           cat > /tmp/comprobar.mjs <<'FIN'
           const { SUPABASE_URL, SUPABASE_KEY } = await import(process.cwd() + '/config.js')
-          for (const [fn, args] of [['get_home', {}], ['admin_login', { p_password: 'comprobacion' }]]) {
+          for (const [fn, args] of [['get_home', {}], ['get_screen', {}], ['admin_login', { p_password: 'comprobacion' }]]) {
             const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
               method: 'POST', headers: { apikey: SUPABASE_KEY, 'content-type': 'application/json' }, body: JSON.stringify(args),
             })
@@ -40,7 +40,7 @@ jobs:
       - name: Comprobar la web publicada
         run: |
           web=https://cumple-30-tere.vercel.app
-          for ruta in / /admin; do
+          for ruta in / /admin /tele; do
             curl -fsS --retry 3 "$web$ruta" | grep -q 'Los 30 de Tere' && echo "$ruta bien"
           done
           curl -fsS --retry 3 "$web/api/despertar"

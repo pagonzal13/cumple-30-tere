@@ -209,6 +209,11 @@ function Match({ s, act, busy, toQuestions }: { s: AdminState; act: Act; busy: b
             </ol>}
       </section>
 
+      <section>
+        <h2>En la tele</h2>
+        <p className="hint">En el ordenador conectado a la tele, abre <a href="/tele" target="_blank">{location.host}/tele</a>. Sigue la partida sola: no hay que tocar nada más. No abras ahí este panel, que enseña las respuestas.</p>
+      </section>
+
       <section className="danger">
         <div><h2>Reset</h2><p className="hint">Vacía la sala: jugadores, respuestas y ranking. Las preguntas y la bienvenida se quedan.</p></div>
         <button className="btn red" disabled={busy || (!round && s.players.length === 0)} onClick={() => setAsk({

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Home } from './Home'
 import { Game } from './Game'
 import { Admin } from './Admin'
+import { Screen } from './Screen'
 import { store, type Session } from './api'
 
 export function App() {
@@ -27,6 +28,7 @@ export function App() {
   }
 
   if (path.startsWith('/admin')) return <Admin onExit={() => go('/')} />
+  if (path.startsWith('/tele')) return <Screen />
   if (session) return <Game session={session} onLeave={(m) => save(null, m)} />
-  return <Home notice={notice} onJoin={(s) => save(s)} onAdmin={() => go('/admin')} />
+  return <Home notice={notice} onJoin={(s) => save(s)} onAdmin={() => go('/admin')} onScreen={() => go('/tele')} />
 }

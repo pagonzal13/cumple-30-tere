@@ -101,6 +101,23 @@ export function usePoll<T>(load: () => Promise<T>, onError?: (e: Error) => void)
   return { data, offline, refresh }
 }
 
+/** Consulta el estado de la partida, y además justo cuando se agota cada pregunta. */
+export function useGame(load: () => Promise<PlayerState>) {
+  const poll = usePoll(load)
+  const { data: s, refresh } = poll
+  useWakeLock()
+  useTick(!!s?.round && !s.results)
+  const endsAt = s?.round?.ends_at
+  useEffect(() => {
+    if (!endsAt) return
+    const wait = endsAt - serverNow() + 60
+    if (wait < 0) return
+    const t = setTimeout(refresh, wait)
+    return () => clearTimeout(t)
+  }, [endsAt, refresh])
+  return poll
+}
+
 /** Evita que el móvil apague la pantalla durante la partida. */
 export function useWakeLock() {
   useEffect(() => {
@@ -151,7 +168,9 @@ export type Session = { id: string; token: string; name: string }
 
 export type PlayerState = {
   gone: boolean
-  name: string
+  name: string | null
+  /** Jugadores en la partida. */
+  players: number
   total: number
   lobby: string[] | null
   round: null | {
@@ -162,6 +181,8 @@ export type PlayerState = {
     options: Option[]
     starts_at: number
     ends_at: number
+    /** Cuántos han respondido ya. */
+    answered: number
     my_option: string | null
     closed: boolean
     reveal: boolean
@@ -170,6 +191,8 @@ export type PlayerState = {
   }
   results: null | { final: boolean; ranking: Ranked[] }
 }
+
+export type RoundData = NonNullable<PlayerState['round']>
 
 export type Question = { id: string; text: string; options: Option[]; correct: string; played: boolean }
 export type AdminPlayer = Ranked & { id: string; online: boolean; answered: boolean }

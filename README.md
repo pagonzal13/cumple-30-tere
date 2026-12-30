@@ -3,6 +3,7 @@
 Juego de preguntas en directo (tipo Kahoot) para el cumpleaños de Tere.
 
 - `/` portada y juego, un jugador por móvil
+- `/tele` la sala proyectada: preguntas, cuenta atrás y resultados en grande, sin jugador
 - `/admin` panel de Tere, con contraseña
 
 ## Cómo está montado
@@ -17,7 +18,7 @@ Juego de preguntas en directo (tipo Kahoot) para el cumpleaños de Tere.
 
 ## Puesta en marcha
 
-1. Aplicar la migración de `supabase/migrations` en el proyecto de Supabase.
+1. Aplicar en orden las migraciones de `supabase/migrations` en el proyecto de Supabase.
 2. Poner la contraseña del panel desde el editor SQL (no se guarda en este repo):
    `select private.set_admin_password('...');`
 3. Poner la URL y la clave publicable en `config.js`.

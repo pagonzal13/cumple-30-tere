@@ -1,30 +1,17 @@
 import { useEffect, useState } from 'react'
 import { ArtDefs, Backdrop, Shape, ThirtyBalloons, WaitingCandles } from './art'
+import { Clock, CountIn, Drumroll, isDrumroll } from './phases'
 import { Modal, Offline } from './ui'
 import { Results } from './Results'
-import { rpc, serverNow, usePoll, useTick, useWakeLock, type PlayerState, type Session } from './api'
-
-const REVEAL_BEFORE_DRUMROLL = 10_000
+import { rpc, serverNow, useGame, type PlayerState, type RoundData, type Session } from './api'
 
 export function Game({ session, onLeave }: { session: Session; onLeave: (message?: string) => void }) {
   const auth = { p_player: session.id, p_token: session.token }
-  const { data: s, offline, refresh } = usePoll(() => rpc<PlayerState>('get_state', auth))
-  useWakeLock()
-  useTick(!!s?.round && !s.results)
+  const { data: s, offline, refresh } = useGame(() => rpc<PlayerState>('get_state', auth))
 
   useEffect(() => {
     if (s?.gone) onLeave('La sala se ha reiniciado. Vuelve a entrar para jugar.')
   }, [s?.gone])
-
-  // En cuanto se agota el tiempo preguntamos, sin esperar al siguiente sondeo.
-  const endsAt = s?.round?.ends_at
-  useEffect(() => {
-    if (!endsAt) return
-    const wait = endsAt - serverNow() + 60
-    if (wait < 0) return
-    const t = setTimeout(refresh, wait)
-    return () => clearTimeout(t)
-  }, [endsAt, refresh])
 
   return (
     <main className="screen game">
@@ -53,8 +40,6 @@ function Lobby({ s, onRename }: { s: PlayerState; onRename: () => void }) {
   )
 }
 
-type RoundData = NonNullable<PlayerState['round']>
-
 function Round({ s, round, auth, refresh }: {
   s: PlayerState; round: RoundData; auth: object; refresh: () => Promise<void>
 }) {
@@ -68,24 +53,10 @@ function Round({ s, round, auth, refresh }: {
   const answered = round.options.findIndex((o) => o.id === answer)
   const progress = <p className="kicker">Pregunta {round.number} de {s.total}</p>
 
-  if (now < round.starts_at) {
-    return (
-      <div className="middle">
-        {progress}
-        <h1>¡Preparados!</h1>
-        <p className="countin" key={Math.ceil((round.starts_at - now) / 1000)}>{Math.ceil((round.starts_at - now) / 1000)}</p>
-      </div>
-    )
-  }
+  if (now < round.starts_at) return <CountIn round={round} total={s.total} />
 
   if (now < round.ends_at) {
-    const left = Math.ceil((round.ends_at - now) / 1000)
-    const share = (round.ends_at - now) / (round.ends_at - round.starts_at)
-    const clock = (
-      <div className={'clock' + (left <= 5 ? ' hurry' : '')} role="timer" aria-label={`Quedan ${left} segundos`}>
-        <b>{left}</b><i><span style={{ transform: `scaleX(${share})` }} /></i>
-      </div>
-    )
+    const clock = <Clock round={round} />
     const confirm = async () => {
       setSending(true)
       setError('')
@@ -138,16 +109,7 @@ function Round({ s, round, auth, refresh }: {
 
   if (!round.closed) return <div className="middle"><h1>¡Tiempo!</h1></div>
 
-  if (round.last && (!round.reveal || now > round.ends_at + REVEAL_BEFORE_DRUMROLL)) {
-    return (
-      <div className="middle">
-        <WaitingCandles />
-        <h1>¡Se acabaron las preguntas!</h1>
-        <p className="lead">Tere está mirando los resultados. ¿Quién la conocerá mejor?</p>
-        <p className="drum" aria-hidden><i /><i /><i /></p>
-      </div>
-    )
-  }
+  if (isDrumroll(round)) return <Drumroll />
 
   if (!round.reveal) {
     return (

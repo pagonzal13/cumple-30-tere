@@ -2,8 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ArtDefs, Backdrop, Bunting, PartyScene, ThirtyBalloons } from './art'
 import { DEFAULT_HOME, rpc, store, type Home as HomeData, type Session } from './api'
 
-export function Home({ notice, onJoin, onAdmin }: {
-  notice: string; onJoin: (s: Session) => void; onAdmin: () => void
+export function Home({ notice, onJoin, onAdmin, onScreen }: {
+  notice: string; onJoin: (s: Session) => void; onAdmin: () => void; onScreen: () => void
 }) {
   const [home, setHome] = useState<HomeData | null>(() => store.get('portada'))
   const [failed, setFailed] = useState(false)
@@ -56,6 +56,7 @@ export function Home({ notice, onJoin, onAdmin }: {
           {notice && <p className="notice" role="status">{notice}</p>}
           <button className="btn gold big" onClick={() => setJoining(true)}>¡Juega!</button>
           <button className="btn quiet" onClick={onAdmin}>Soy Tere: panel de admin</button>
+          <button className="btn quiet only-wide" onClick={onScreen}>Poner en la tele</button>
         </>
       )}
     </main>
