@@ -195,7 +195,7 @@ export type PlayerState = {
 export type RoundData = NonNullable<PlayerState['round']>
 
 export type Question = { id: string; text: string; options: Option[]; correct: string; played: boolean }
-export type AdminPlayer = Ranked & { id: string; online: boolean; answered: boolean }
+export type AdminPlayer = Ranked & { id: string; online: boolean; answered: boolean; option?: string | null }
 export type AdminState = {
   reveal: boolean
   showing_results: boolean

@@ -139,9 +139,11 @@ function Match({ s, act, busy, toQuestions }: { s: AdminState; act: Act; busy: b
             <ul className="tally">
               {current?.options.map((o, i) => {
                 const n = round.counts[o.id] ?? 0
+                const voters = s.players.filter((p) => p.option === o.id)
                 return (
                   <li key={o.id} className={`c${i}`}>
                     <Shape i={i} /><span>{o.text}{o.id === current.correct && <em>Correcta</em>}</span><b>{n}</b>
+                    {voters.length > 0 && <p className="voters">{voters.map((p) => <span key={p.id}>{p.name}</span>)}</p>}
                     <i style={{ transform: `scaleX(${answered ? n / answered : 0})` }} />
                   </li>
                 )

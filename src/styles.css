@@ -172,6 +172,12 @@ button.answer:active { transform: scale(.98); }
 .tally li > :not(i) { z-index: 1; }
 .tally .shape { width: 24px; height: 24px; padding: 4px; border-radius: 6px; background: var(--c); }
 .tally span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .tally em { margin-left: 8px; background: var(--gold); white-space: nowrap; }
+/* Quién ha votado cada respuesta: segunda línea, bajo el texto */
+.stage .tally li { flex-wrap: wrap; }
+.tally li > span { flex-basis: 0; }
+.tally .voters { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 5px; }
+.tally .voters span { flex: none; max-width: 100%; padding: 1px 9px; border-radius: 99px; background: rgb(12 10 7 / .6); font-size: .9rem; font-weight: 600; }
+
 .switch { display: flex; align-items: center; gap: 16px; cursor: pointer; }
 .switch span { flex: 1; } .switch small { display: block; }
 .switch input { appearance: none; width: 58px; height: 34px; border-radius: 99px; background: var(--edge); position: relative; cursor: pointer; flex: none; transition: background .2s; }
