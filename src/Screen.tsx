@@ -4,7 +4,7 @@ import { ArtDefs, Backdrop, Bunting, Shape, ThirtyBalloons, WaitingCandles } fro
 import { Clock, CountIn, Drumroll, isDrumroll } from './phases'
 import { Offline } from './ui'
 import { Results } from './Results'
-import { rpc, serverNow, useGame, type PlayerState, type RoundData } from './api'
+import { rpc, serverNow, store, useGame, type Home, type PlayerState, type RoundData } from './api'
 
 /** La sala proyectada en la tele: sigue la partida sola, sin jugador y sin nada que pulsar. */
 export function Screen() {
@@ -22,6 +22,14 @@ export function Screen() {
 }
 
 function Lobby({ names }: { names: string[] }) {
+  // La foto de Tere, la misma de la portada. Se repasa cada minuto por si la cambia con la tele puesta.
+  const [home, setHome] = useState<Home | null>(() => store.get('portada'))
+  useEffect(() => {
+    const load = () => rpc<Home>('get_home').then((h) => { setHome(h); store.set('portada', h) }, () => {})
+    load()
+    const t = setInterval(load, 60_000)
+    return () => clearInterval(t)
+  }, [])
   const qr = useMemo(() => renderSVG(location.origin, { border: 2 }), [])
   return (
     <div className="tele-lobby">
@@ -30,10 +38,10 @@ function Lobby({ names }: { names: string[] }) {
         <p>Apunta con la cámara o entra en<b>{location.host}</b></p>
       </div>
       <div className="crowd">
-        <Bunting />
-        {names.length <= 16 && <ThirtyBalloons />}
+        {names.length <= 8 && <Bunting />}
+        {home?.image ? <img className="photo" src={home.image} alt="" /> : home && names.length <= 16 && <ThirtyBalloons />}
         <h1>{names.length === 0 ? '¿Quién se apunta?' : `En la sala (${names.length})`}</h1>
-        <ul className={'chips' + (names.length > 24 ? ' many' : '')}>{names.map((n) => <li key={n}>{n}</li>)}</ul>
+        <ul className={'chips' + (names.length > 8 ? ' many' : '')}>{names.map((n) => <li key={n}>{n}</li>)}</ul>
       </div>
     </div>
   )
